@@ -67,14 +67,53 @@ function doGet(e) {
       });
     }
 
-    /* CHANGE 4: Reviews and feedback - GET all reviews from Feedback tab */
-    if (action === 'get_feedback' || action === 'get_reviews') {
+    /* Reviews and feedback - GET all reviews from Feedback tab */
+    if (action === 'get_feedback' || action === 'get_reviews' || action === 'reviews' || action === 'feedback') {
       const feedbackData = getSheetRows_(ss, SHEET_NAMES.FEEDBACK);
       return createJsonResponse_({
         status: 'success',
         sheet: SHEET_NAMES.FEEDBACK,
         data: feedbackData
       });
+    }
+
+    /* Fallback review submission via GET in case of redirect */
+    if (
+      action === 'add_feedback' ||
+      action === 'submit_feedback' ||
+      action === 'add_review' ||
+      action === 'submit_review'
+    ) {
+      const name = String(params.name || '').trim();
+      const message = String(params.message || params.text || '').trim();
+      const rating = Number(params.rating) || 5;
+      const city = String(params.city || params.location || '').trim();
+
+      if (!name || !message || !city) {
+        return createJsonResponse_({
+          status: 'error',
+          message: 'All fields (Name, Review Message, Star Rating, and City) are required.'
+        });
+      }
+
+      const lock = LockService.getScriptLock();
+      try {
+        lock.waitLock(10000);
+        const feedbackSheet = getOrCreateSheet_(ss, SHEET_NAMES.FEEDBACK, [
+          'Customer Name', 'Feedback Text', 'Rating (1-5)', 'Date / Location'
+        ]);
+        const dateCity = city + ' \u2022 ' + new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        feedbackSheet.appendRow([name, message, rating, dateCity]);
+        SpreadsheetApp.flush();
+
+        return createJsonResponse_({
+          status: 'success',
+          message: 'Review saved successfully.',
+          data: { name: name, text: message, rating: rating, location: dateCity }
+        });
+      } finally {
+        lock.releaseLock();
+      }
     }
 
     // 3. Optional: Get Ads as JSON
@@ -121,12 +160,14 @@ function doPost(e) {
       payload = e.parameter;
     }
 
-    const action = payload.action || 'capture_lead';
+    const rawAction = (payload && payload.action) || (e && e.parameter && e.parameter.action) || 'capture_lead';
+    const action = String(rawAction).trim().toLowerCase();
 
-    if (action === 'capture_lead') {
-      const name = String(payload.name || '').trim();
-      const mobile = String(payload.mobile || '').trim();
-      const userAgent = String(payload.userAgent || 'Web Browser').trim();
+    // 1. Lead capture
+    if (action === 'capture_lead' || action === 'lead' || action === 'contact') {
+      const name = String(payload.name || (e && e.parameter && e.parameter.name) || '').trim();
+      const mobile = String(payload.mobile || (e && e.parameter && e.parameter.mobile) || '').trim();
+      const userAgent = String(payload.userAgent || (e && e.parameter && e.parameter.userAgent) || 'Web Browser').trim();
 
       if (!name || !mobile) {
         return createJsonResponse_({
@@ -170,11 +211,18 @@ function doPost(e) {
     }
 
     /* CHANGE 4: Reviews and feedback - POST handler to save reviews to 'Feedback' sheet */
-    if (action === 'add_feedback' || action === 'submit_review') {
-      const name = String(payload.name || '').trim();
-      const message = String(payload.message || payload.text || '').trim();
-      const rating = Number(payload.rating) || 5;
-      const city = String(payload.city || payload.location || '').trim();
+    if (
+      action === 'add_feedback' ||
+      action === 'submit_feedback' ||
+      action === 'add_review' ||
+      action === 'submit_review' ||
+      action === 'feedback' ||
+      action === 'review'
+    ) {
+      const name = String(payload.name || (e && e.parameter && e.parameter.name) || '').trim();
+      const message = String(payload.message || payload.text || (e && e.parameter && (e.parameter.message || e.parameter.text)) || '').trim();
+      const rating = Number(payload.rating || (e && e.parameter && e.parameter.rating)) || 5;
+      const city = String(payload.city || payload.location || (e && e.parameter && (e.parameter.city || e.parameter.location)) || '').trim();
 
       if (!name || !message || !city) {
         return createJsonResponse_({
@@ -219,7 +267,7 @@ function doPost(e) {
 
     return createJsonResponse_({
       status: 'error',
-      message: 'Unknown action: ' + action
+      message: 'Unknown action: ' + rawAction
     });
 
   } catch (err) {
@@ -340,25 +388,25 @@ function setupSpreadsheet() {
   const ss = getSpreadsheet_();
 
   // 1. Setup 'Menu' Sheet
-  /* CHANGE 1: Menu availability column 'Available' added to headers and sample items */
-  // Columns: A: Image URL, B: Name, C: Description, D: Quantity & Unit, E: Price, F: Group, G: Available (YES/NO)
+  /* CHANGE 1 & STOCK: Menu availability and optional Stock column */
+  // Columns: A: Image URL, B: Name, C: Description, D: Quantity & Unit, E: Price, F: Group, G: Available (YES/NO), H: Stock (Number or blank for unlimited)
   const menuSheet = getOrCreateSheet_(ss, SHEET_NAMES.MENU, [
-    'Item Image URL', 'Item Name', 'Item Description', 'Quantity & Unit', 'Item Price', 'Item Group', 'Available'
+    'Item Image URL', 'Item Name', 'Item Description', 'Quantity & Unit', 'Item Price', 'Item Group', 'Available', 'Stock'
   ]);
 
   if (menuSheet.getLastRow() === 1) {
     const sampleMenu = [
-      ['https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&auto=format&fit=crop&q=80', 'Shahi Besan Ladoo', 'Slow-roasted gram flour ladoos in pure desi cow ghee with crunchy almonds.', '500 gm', '340', 'Ladoo', 'YES'],
-      ['https://images.unsplash.com/photo-1599488615731-7e5c2823ff28?w=600&auto=format&fit=crop&q=80', 'Dry Fruit Ladoo', 'Nutritious edible gum (dink) and dry fruit ladoos made with organic jaggery and pure cow ghee.', '1 box=6pcs', '200', 'Ladoo', 'YES'],
-      ['https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?w=600&auto=format&fit=crop&q=80', 'Tawa Jowar Bhakari', 'Soft, freshly made traditional sorghum flatbread puffed on clay tawa.', '4 pcs', '120', 'Bhakari', 'YES'],
-      ['https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600&auto=format&fit=crop&q=80', 'Bajra Bhakari with Til', 'Warm pearl millet flatbread encrusted with toasted sesame seeds.', '4 pcs', '130', 'Bhakari', 'YES'],
-      ['https://images.unsplash.com/photo-1505253758473-96b3015f240a?w=600&auto=format&fit=crop&q=80', 'Kolhapuri Lasun Shenga Chutney', 'Fiery roasted peanut and garlic dry thecha chutney with Byadgi chillies.', '250 gm', '140', 'Chutney', 'YES'],
-      ['https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&auto=format&fit=crop&q=80', 'Poha Mirgund & Kurdai Papad', 'Sun-dried traditional flattened rice mirgund and fermented kurdai.', '250 gm', '160', 'Papad', 'YES'],
-      ['https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600&auto=format&fit=crop&q=80', 'Maharashtrian Kairi Lonche', 'Traditional raw mango pickle cured with mustard, fenugreek, and cold-pressed oil.', '400 gm', '210', 'Pickle', 'YES'],
-      ['https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&auto=format&fit=crop&q=80', 'Special Bhajani Chakli Flour', 'Signature roasted multi-grain flour with carom, cumin and coriander.', '1 kg', '260', 'Flour', 'YES'],
-      ['https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&auto=format&fit=crop&q=80', 'Traditional Puran Poli (Desi Ghee)', 'Ultra-soft flatbread stuffed with golden chana dal and organic jaggery.', '5 pcs', '250', 'Poli', 'YES'],
-      ['https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600&auto=format&fit=crop&q=80', 'Authentic Goda Masala', 'Royal aromatic sweet-and-spicy black masala hand-roasted with stone flower.', '200 gm', '180', 'Other', 'YES'],
-      ['https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&auto=format&fit=crop&q=80', 'Special Ukadiche Modak', 'Steamed rice flour dumplings stuffed with fresh coconut and jaggery. (Seasonal)', '4 pcs', '180', 'Other', 'NO']
+      ['https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&auto=format&fit=crop&q=80', 'Shahi Besan Ladoo', 'Slow-roasted gram flour ladoos in pure desi cow ghee with crunchy almonds.', '500 gm', '340', 'Ladoo', 'YES', ''],
+      ['https://images.unsplash.com/photo-1599488615731-7e5c2823ff28?w=600&auto=format&fit=crop&q=80', 'Dry Fruit Ladoo', 'Nutritious edible gum (dink) and dry fruit ladoos made with organic jaggery and pure cow ghee.', '1 box=6pcs', '200', 'Ladoo', 'YES', '15'],
+      ['https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?w=600&auto=format&fit=crop&q=80', 'Tawa Jowar Bhakari', 'Soft, freshly made traditional sorghum flatbread puffed on clay tawa.', '4 pcs', '120', 'Bhakari', 'YES', ''],
+      ['https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600&auto=format&fit=crop&q=80', 'Bajra Bhakari with Til', 'Warm pearl millet flatbread encrusted with toasted sesame seeds.', '4 pcs', '130', 'Bhakari', 'YES', ''],
+      ['https://images.unsplash.com/photo-1505253758473-96b3015f240a?w=600&auto=format&fit=crop&q=80', 'Kolhapuri Lasun Shenga Chutney', 'Fiery roasted peanut and garlic dry thecha chutney with Byadgi chillies.', '250 gm', '140', 'Chutney', 'YES', ''],
+      ['https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&auto=format&fit=crop&q=80', 'Poha Mirgund & Kurdai Papad', 'Sun-dried traditional flattened rice mirgund and fermented kurdai.', '250 gm', '160', 'Papad', 'YES', ''],
+      ['https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600&auto=format&fit=crop&q=80', 'Maharashtrian Kairi Lonche', 'Traditional raw mango pickle cured with mustard, fenugreek, and cold-pressed oil.', '400 gm', '210', 'Pickle', 'YES', ''],
+      ['https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&auto=format&fit=crop&q=80', 'Special Bhajani Chakli Flour', 'Signature roasted multi-grain flour with carom, cumin and coriander.', '1 kg', '260', 'Flour', 'YES', ''],
+      ['https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&auto=format&fit=crop&q=80', 'Traditional Puran Poli (Desi Ghee)', 'Ultra-soft flatbread stuffed with golden chana dal and organic jaggery.', '5 pcs', '250', 'Poli', 'YES', ''],
+      ['https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600&auto=format&fit=crop&q=80', 'Authentic Goda Masala', 'Royal aromatic sweet-and-spicy black masala hand-roasted with stone flower.', '200 gm', '180', 'Other', 'YES', ''],
+      ['https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&auto=format&fit=crop&q=80', 'Special Ukadiche Modak', 'Steamed rice flour dumplings stuffed with fresh coconut and jaggery. (Seasonal)', '4 pcs', '180', 'Other', 'NO', '0']
     ];
     sampleMenu.forEach(row => menuSheet.appendRow(row));
   }

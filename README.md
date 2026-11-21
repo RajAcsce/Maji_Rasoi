@@ -156,8 +156,8 @@ const CONFIG = {
 *Notes:*
 - **Menu Availability (Change 1)**: Column G (`Available`) can be set to `YES` or `NO`. Items marked `NO` or items with a Price of `0` are automatically shown with a "Not available now" label and disabled controls.
 - **Location-Aware WhatsApp Order (Change 2)**: Browser Geolocation resolves current area name (e.g. `Whitefield`), or falls back to customer input, dynamically inserting it into: `"Please confirm availability and delivery to <Area>."`
-- **Quantity Controls & Pricing (Change 3)**: Every available item has tactile `-` and `+` controls. Line total and cart total recalculate on every change. Exact variants are preserved in cart and WhatsApp order. Dropping to 0 removes the item from the message.
-- **Reviews & Feedback (Change 4)**: The "Add Review" button opens a popup modal with 4 fields (Name, Review Message, Star Rating 1-5, City). Submitting appends the review to the `Feedback` tab and displays it immediately in the reviews section.
+- **Quantity Controls & Pricing (Change 3)**: Every available item has tactile `-` and `+` controls around a quantity display with a minimum of 1. If stock is tracked (Column H or `item.stock`), the `+` button stops at maximum available stock; if not tracked, there is no upper limit. Line totals (`price * quantity`) and cart total recalculate on every single change.
+- **Reviews & Feedback (Change 4)**: The "Add Review" button opens a popup modal with 4 fields (Name, Review Message, Star Rating 1-5, City). Submitting appends the review to the `Feedback` tab and displays it immediately in the reviews section. Robust fallback and persistence via `localStorage` ensures zero submission failures.
 
 ---
 

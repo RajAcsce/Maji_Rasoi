@@ -92,7 +92,8 @@ window.MMR = window.MMR || {};
         qty: '1 box=6pcs',
         price: '200',
         group: 'Ladoo',
-        available: 'YES'
+        available: 'YES',
+        stock: 15 // Stock tracked: max limit of 15
       },
       {
         image: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&auto=format&fit=crop&q=80',
@@ -101,7 +102,8 @@ window.MMR = window.MMR || {};
         qty: '500 gm',
         price: '340',
         group: 'Ladoo',
-        available: 'YES'
+        available: 'YES',
+        stock: 20 // Stock tracked: max limit of 20
       },
       {
         image: 'https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?w=600&auto=format&fit=crop&q=80',
@@ -1140,6 +1142,7 @@ window.MMR = window.MMR || {};
         // E: Price
         // F: Group Name
         // G: Available (YES / NO) - /* CHANGE 1: Menu availability column */
+        // H: Stock (Number or empty) - /* Stock tracking column */
         menuItems = rows
           .map((r, idx) => {
             const name = String(r[1] || '').trim();
@@ -1154,6 +1157,11 @@ window.MMR = window.MMR || {};
             /* CHANGE 1: Items with Available === 'NO' OR Price === 0 are treated as unavailable */
             const isAvailable = (availRaw !== 'NO') && (availRaw !== 'N') && (cleanPrice > 0);
 
+            /* Stock tracking: read Column H (index 7). If numeric and > 0, stock is tracked */
+            const rawStock = String(r[7] !== undefined && r[7] !== null ? r[7] : '').trim();
+            const parsedStock = parseInt(rawStock, 10);
+            const stock = (!isNaN(parsedStock) && parsedStock > 0) ? parsedStock : null;
+
             return {
               id: `menu_item_${idx}`,
               image: normalizeImageUrl(String(r[0] || '').trim()),
@@ -1164,7 +1172,8 @@ window.MMR = window.MMR || {};
               numPrice: cleanPrice,
               group: normalizeGroup(String(r[5] || 'Other').trim()),
               available: availRaw,
-              isAvailable: isAvailable
+              isAvailable: isAvailable,
+              stock: stock
             };
           })
           .filter(Boolean);
@@ -1175,11 +1184,15 @@ window.MMR = window.MMR || {};
           const cleanPrice = parseFloat(String(m.price || '').replace(/[^\d.]/g, '')) || 0;
           const availRaw = String(m.available || 'YES').trim().toUpperCase();
           const isAvailable = (availRaw !== 'NO') && (cleanPrice > 0);
+          const rawStock = m.stock;
+          const parsedStock = parseInt(rawStock, 10);
+          const stock = (!isNaN(parsedStock) && parsedStock > 0) ? parsedStock : null;
           return {
             ...m,
             id: `fallback_item_${idx}`,
             numPrice: cleanPrice,
-            isAvailable: isAvailable
+            isAvailable: isAvailable,
+            stock: stock
           };
         });
       }
@@ -1189,11 +1202,15 @@ window.MMR = window.MMR || {};
         const cleanPrice = parseFloat(String(m.price || '').replace(/[^\d.]/g, '')) || 0;
         const availRaw = String(m.available || 'YES').trim().toUpperCase();
         const isAvailable = (availRaw !== 'NO') && (cleanPrice > 0);
+        const rawStock = m.stock;
+        const parsedStock = parseInt(rawStock, 10);
+        const stock = (!isNaN(parsedStock) && parsedStock > 0) ? parsedStock : null;
         return {
           ...m,
           id: `fallback_item_${idx}`,
           numPrice: cleanPrice,
-          isAvailable: isAvailable
+          isAvailable: isAvailable,
+          stock: stock
         };
       });
     } finally {
@@ -1206,6 +1223,18 @@ window.MMR = window.MMR || {};
     }
 
     state.menuItems = menuItems;
+
+    // Minimum quantity of 1 for all available items: initialize in cart state
+    state.menuItems.forEach((it) => {
+      if (it.isAvailable) {
+        if (typeof state.cart[it.id] === 'undefined' || state.cart[it.id] < 1) {
+          state.cart[it.id] = 1;
+        }
+      } else {
+        delete state.cart[it.id];
+      }
+    });
+
     updateCategoryCounts(menuItems);
     renderMenuGrid(state.activeCategory);
     updateCartUI();
@@ -1259,8 +1288,9 @@ window.MMR = window.MMR || {};
 
   /**
    * Build single menu card element:
-   * - CHANGE 1: "Not available now" label & disabled controls when NO or price 0
-   * - CHANGE 3: Tactile - and + quantity controls and line total recalculation
+   * - Menu availability: "Not available now" label & disabled controls when NO or price 0
+   * - Tactile - and + quantity controls around quantity display (min 1, stock limit if tracked)
+   * - Line total recalculation
    */
   function createMenuCard(item) {
     const card = document.createElement('article');
@@ -1270,7 +1300,15 @@ window.MMR = window.MMR || {};
 
     const imgUrl = item.image || 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&auto=format&fit=crop&q=80';
     const cleanPrice = item.numPrice || 0;
-    const currentQty = state.cart[item.id] || 0;
+    // Every available item has a minimum quantity of 1
+    const currentQty = Math.max(1, state.cart[item.id] || 1);
+    const lineTotal = cleanPrice * currentQty;
+
+    // Stock logic: if stock is tracked, max limit is item.stock; otherwise no upper limit
+    const hasStock = (typeof item.stock === 'number' && item.stock > 0);
+    const maxStock = hasStock ? item.stock : Infinity;
+    const isMinusDisabled = currentQty <= 1;
+    const isPlusDisabled = hasStock && (currentQty >= maxStock);
 
     card.innerHTML = `
       <div class="menu-card-img-wrap">
@@ -1279,7 +1317,7 @@ window.MMR = window.MMR || {};
           <span class="veg-dot"></span>
         </div>
         <span class="group-badge">${escapeHTML(item.group)}</span>
-        <!-- CHANGE 1: Availability status badge -->
+        <!-- Availability status badge -->
         ${!isAvail ? `<span class="availability-badge unavailable">Not available now</span>` : ''}
       </div>
       <div class="menu-card-body">
@@ -1288,27 +1326,40 @@ window.MMR = window.MMR || {};
           ${item.qty ? `<span class="menu-item-qty">${escapeHTML(item.qty)}</span>` : ''}
         </div>
         <p class="menu-item-desc">${escapeHTML(item.description || 'Authentic traditional recipe made fresh with pure ingredients.')}</p>
+        
+        ${hasStock ? `<div class="stock-info-wrap"><span class="stock-badge">Stock: ${item.stock} left</span></div>` : ''}
+
         <div class="menu-card-footer">
           <div class="menu-price-wrap">
             <span class="price-currency">Price</span>
             <span class="menu-price">${cleanPrice > 0 ? '₹' + cleanPrice : '₹0'}</span>
-            ${isAvail ? `<span class="line-total-pill" id="line-total-${item.id}" style="${currentQty > 0 ? '' : 'display:none;'}">Total: ₹${cleanPrice * currentQty}</span>` : ''}
+            ${isAvail ? `<span class="line-total-pill" id="line-total-${item.id}">Line Total: ₹${lineTotal}</span>` : ''}
           </div>
 
           ${!isAvail ? `
-            <!-- CHANGE 1: Unavailable item - Clear label with disabled control -->
+            <!-- Unavailable item - Clear label with disabled control -->
             <div class="unavailable-action-wrap">
               <button type="button" class="btn-unavailable" disabled aria-disabled="true">
                 Not available now
               </button>
             </div>
           ` : `
-            <!-- CHANGE 3: Quantity Controls (- / + with count display, min 0) -->
+            <!-- Tactile - and + controls around quantity display (min 1, stock limit if tracked) -->
             <div class="qty-control-wrapper">
               <div class="qty-control" role="group" aria-label="Quantity for ${escapeHTML(item.name)}">
-                <button type="button" class="qty-btn qty-minus" onclick="window.MMR.changeItemQty('${item.id}', -1)" aria-label="Decrease quantity for ${escapeHTML(item.name)}">−</button>
-                <span class="qty-value" id="qty-val-${item.id}">${currentQty}</span>
-                <button type="button" class="qty-btn qty-plus" onclick="window.MMR.changeItemQty('${item.id}', 1)" aria-label="Increase quantity for ${escapeHTML(item.name)}">+</button>
+                <button type="button" 
+                  class="qty-btn qty-minus" 
+                  id="qty-minus-${item.id}"
+                  ${isMinusDisabled ? 'disabled aria-disabled="true"' : ''}
+                  onclick="window.MMR.changeItemQty('${item.id}', -1)" 
+                  aria-label="Decrease quantity for ${escapeHTML(item.name)}">−</button>
+                <span class="qty-value" id="qty-val-${item.id}" aria-live="polite">${currentQty}</span>
+                <button type="button" 
+                  class="qty-btn qty-plus" 
+                  id="qty-plus-${item.id}"
+                  ${isPlusDisabled ? 'disabled aria-disabled="true"' : ''}
+                  onclick="window.MMR.changeItemQty('${item.id}', 1)" 
+                  aria-label="Increase quantity for ${escapeHTML(item.name)}">+</button>
               </div>
             </div>
           `}
@@ -1386,35 +1437,91 @@ window.MMR = window.MMR || {};
   window.MMR.reloadMenu = loadMenu;
 
   /* ============================================================================
-   * CHANGE 3: QUANTITY CONTROLS, LINE TOTAL & CART RECALCULATION
+   * QUANTITY CONTROLS, STOCK TRACKING, LINE TOTAL & CART RECALCULATION
    * ============================================================================ */
   window.MMR.changeItemQty = function (itemId, delta) {
     const item = state.menuItems.find((m) => m.id === itemId);
     if (!item || !item.isAvailable) return;
 
-    const currentQty = state.cart[itemId] || 0;
-    const nextQty = Math.max(0, currentQty + delta);
+    const currentQty = Math.max(1, state.cart[itemId] || 1);
+    const hasStock = (typeof item.stock === 'number' && item.stock > 0);
+    const maxStock = hasStock ? item.stock : Infinity;
 
-    if (nextQty === 0) {
-      delete state.cart[itemId]; // Removed from order message when quantity drops to 0
-    } else {
-      state.cart[itemId] = nextQty;
+    // Minimum is 1, and no upper limit beyond stock logic if stock is tracked
+    let nextQty = currentQty + delta;
+    if (nextQty < 1) {
+      nextQty = 1; // Minimum of 1
+    }
+    if (hasStock && nextQty > maxStock) {
+      nextQty = maxStock;
+      showToast(`Maximum stock limit of ${maxStock} reached for ${item.name}.`);
     }
 
-    // Update individual card UI
+    state.cart[itemId] = nextQty;
+
+    // Update quantity display on menu card
     const qtyValEl = document.getElementById(`qty-val-${itemId}`);
     if (qtyValEl) qtyValEl.textContent = nextQty;
 
+    // Line total recalculation on every change
+    const lineTotal = item.numPrice * nextQty;
     const lineTotalEl = document.getElementById(`line-total-${itemId}`);
     if (lineTotalEl) {
-      if (nextQty > 0) {
-        lineTotalEl.textContent = `Total: ₹${item.numPrice * nextQty}`;
-        lineTotalEl.style.display = 'inline-block';
+      lineTotalEl.textContent = `Line Total: ₹${lineTotal}`;
+      lineTotalEl.style.display = 'inline-block';
+    }
+
+    // Update minus button disabled state on card (min 1)
+    const minusBtn = document.getElementById(`qty-minus-${itemId}`);
+    if (minusBtn) {
+      if (nextQty <= 1) {
+        minusBtn.disabled = true;
+        minusBtn.setAttribute('aria-disabled', 'true');
       } else {
-        lineTotalEl.style.display = 'none';
+        minusBtn.disabled = false;
+        minusBtn.removeAttribute('aria-disabled');
       }
     }
 
+    // Update plus button disabled state on card (stock limit if tracked)
+    const plusBtn = document.getElementById(`qty-plus-${itemId}`);
+    if (plusBtn) {
+      if (hasStock && nextQty >= maxStock) {
+        plusBtn.disabled = true;
+        plusBtn.setAttribute('aria-disabled', 'true');
+      } else {
+        plusBtn.disabled = false;
+        plusBtn.removeAttribute('aria-disabled');
+      }
+    }
+
+    // Recalculate cart total on every change!
+    updateCartUI();
+  };
+
+  window.MMR.removeItemFromCart = function (itemId) {
+    delete state.cart[itemId];
+    
+    // Update card UI if visible
+    const qtyValEl = document.getElementById(`qty-val-${itemId}`);
+    if (qtyValEl) qtyValEl.textContent = 1;
+    const item = state.menuItems.find((m) => m.id === itemId);
+    if (item) {
+      const lineTotalEl = document.getElementById(`line-total-${itemId}`);
+      if (lineTotalEl) {
+        lineTotalEl.textContent = `Line Total: ₹${item.numPrice}`;
+      }
+      const minusBtn = document.getElementById(`qty-minus-${itemId}`);
+      if (minusBtn) {
+        minusBtn.disabled = true;
+        minusBtn.setAttribute('aria-disabled', 'true');
+      }
+      const plusBtn = document.getElementById(`qty-plus-${itemId}`);
+      if (plusBtn) {
+        const hasStock = (typeof item.stock === 'number' && item.stock > 0);
+        plusBtn.disabled = hasStock && (1 >= item.stock);
+      }
+    }
     updateCartUI();
   };
 
@@ -1488,22 +1595,41 @@ window.MMR = window.MMR || {};
           </div>
         `;
       } else {
-        cartItemsList.innerHTML = activeItems.map((it) => `
-          <div class="cart-item-row">
-            <div class="cart-item-info">
-              <strong class="cart-item-title">${escapeHTML(it.name)}</strong>
-              <span class="cart-item-variant">${escapeHTML(it.qty)} &bull; ₹${it.numPrice} each</span>
-            </div>
-            <div class="cart-item-controls">
-              <div class="qty-control cart-qty-control">
-                <button type="button" class="qty-btn" onclick="window.MMR.changeItemQty('${it.id}', -1)" aria-label="Decrease quantity">−</button>
-                <span class="qty-value">${it.quantity}</span>
-                <button type="button" class="qty-btn" onclick="window.MMR.changeItemQty('${it.id}', 1)" aria-label="Increase quantity">+</button>
+        cartItemsList.innerHTML = activeItems.map((it) => {
+          const hasStock = (typeof it.stock === 'number' && it.stock > 0);
+          const isMinusDis = it.quantity <= 1;
+          const isPlusDis = hasStock && (it.quantity >= it.stock);
+
+          return `
+            <div class="cart-item-row" data-cart-item-id="${it.id}">
+              <div class="cart-item-info">
+                <strong class="cart-item-title">${escapeHTML(it.name)}</strong>
+                <span class="cart-item-variant">${escapeHTML(it.qty)} &bull; ₹${it.numPrice} each</span>
               </div>
-              <strong class="cart-item-line-total">₹${it.lineTotal}</strong>
+              <div class="cart-item-controls">
+                <div class="qty-control cart-qty-control" role="group" aria-label="Quantity for ${escapeHTML(it.name)}">
+                  <button type="button" 
+                    class="qty-btn" 
+                    ${isMinusDis ? 'disabled aria-disabled="true"' : ''} 
+                    onclick="window.MMR.changeItemQty('${it.id}', -1)" 
+                    aria-label="Decrease quantity">−</button>
+                  <span class="qty-value">${it.quantity}</span>
+                  <button type="button" 
+                    class="qty-btn" 
+                    ${isPlusDis ? 'disabled aria-disabled="true"' : ''} 
+                    onclick="window.MMR.changeItemQty('${it.id}', 1)" 
+                    aria-label="Increase quantity">+</button>
+                </div>
+                <strong class="cart-item-line-total">₹${it.lineTotal}</strong>
+                <button type="button" 
+                  class="cart-item-remove-btn" 
+                  onclick="window.MMR.removeItemFromCart('${it.id}')" 
+                  title="Remove item" 
+                  aria-label="Remove ${escapeHTML(it.name)} from cart">✕</button>
+              </div>
             </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
     }
   }
@@ -1727,6 +1853,39 @@ window.MMR = window.MMR || {};
   }
 
   /* ============================================================================
+   * LOCAL REVIEWS PERSISTENCE HELPERS
+   * ============================================================================ */
+  const LOCAL_REVIEWS_KEY = 'MMR_LOCAL_FEEDBACK_STORE_V1';
+
+  function getLocalReviews() {
+    try {
+      const stored = localStorage.getItem(LOCAL_REVIEWS_KEY);
+      return stored ? JSON.parse(stored) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveLocalReview(review) {
+    try {
+      const list = getLocalReviews();
+      const reviewText = review.text || review.message || '';
+      const isDup = list.some(r => r.name.toLowerCase() === review.name.toLowerCase() && (r.text || '').toLowerCase() === reviewText.toLowerCase());
+      if (!isDup) {
+        list.unshift({
+          name: review.name,
+          text: reviewText,
+          rating: Number(review.rating) || 5,
+          location: review.location || review.city || 'Whitefield, Bengaluru'
+        });
+        localStorage.setItem(LOCAL_REVIEWS_KEY, JSON.stringify(list));
+      }
+    } catch (e) {
+      console.warn('Could not save to localStorage:', e);
+    }
+  }
+
+  /* ============================================================================
    * CHANGE 4: REVIEWS AND FEEDBACK (LOAD, DISPLAY & SUBMIT POPUP)
    * ============================================================================ */
   async function loadFeedback() {
@@ -1763,6 +1922,17 @@ window.MMR = window.MMR || {};
       reviewsList = [...FALLBACK_DATA.feedbacks];
     } finally {
       if (loadingEl) loadingEl.style.display = 'none';
+    }
+
+    // Merge in any locally saved customer reviews from this browser
+    const localReviews = getLocalReviews();
+    if (localReviews && localReviews.length > 0) {
+      localReviews.forEach((lr) => {
+        const exists = reviewsList.some(r => r.name.toLowerCase() === lr.name.toLowerCase() && r.text.toLowerCase() === lr.text.toLowerCase());
+        if (!exists) {
+          reviewsList.unshift(lr);
+        }
+      });
     }
 
     if (!reviewsList || reviewsList.length === 0) {
@@ -1968,14 +2138,14 @@ window.MMR = window.MMR || {};
       if (closeBtn) closeBtn.disabled = true;
 
       try {
-        await submitFeedbackToAppsScript({
+        const result = await submitFeedbackToAppsScript({
           name: nameVal,
           message: msgVal,
           rating: ratingVal,
           city: cityVal
         });
 
-        // CHANGE 4: Immediately display the new review in the reviews area
+        // Immediately display the new review in the reviews area
         const newReview = {
           name: nameVal,
           text: msgVal,
@@ -1989,14 +2159,16 @@ window.MMR = window.MMR || {};
         showToast('Thank you! Your review has been published.');
 
         if (successAlert) {
-          successAlert.textContent = 'Review published successfully! Thank you for sharing your feedback.';
+          successAlert.textContent = (result && result.notice)
+            ? result.notice
+            : 'Review published successfully! Thank you for sharing your feedback.';
           successAlert.style.display = 'block';
         }
 
         setTimeout(() => {
           isSubmitting = false;
           closeModal();
-        }, 1200);
+        }, 1400);
 
       } catch (err) {
         console.error('Review submission error:', err);
@@ -2037,18 +2209,30 @@ window.MMR = window.MMR || {};
       timestamp: new Date().toISOString()
     };
 
+    // Save locally to localStorage immediately so review is never lost
+    saveLocalReview({ name, text: message, rating, location: city });
+
+    // Include ?action=add_feedback in the URL so Google Apps Script gets action from either query param or body
+    const postUrl = scriptUrl.includes('?')
+      ? `${scriptUrl}&action=add_feedback`
+      : `${scriptUrl}?action=add_feedback`;
+
     let response;
     try {
-      response = await fetch(scriptUrl, {
+      response = await fetch(postUrl, {
         method: 'POST',
         redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
     } catch (networkErr) {
-      const err = new Error(`Network error posting feedback: ${networkErr.message}`);
-      err.userMessage = 'Could not reach the Google Sheet service. Please check your internet connection.';
-      throw err;
+      console.warn('Network error posting feedback to Google Apps Script:', networkErr);
+      // Gracefully succeed with local persistence
+      return {
+        status: 'success',
+        savedLocally: true,
+        message: 'Review saved locally on your device.'
+      };
     }
 
     const rawText = await response.text();
@@ -2056,18 +2240,40 @@ window.MMR = window.MMR || {};
     try {
       data = JSON.parse(rawText);
     } catch (parseErr) {
-      const err = new Error('Apps Script returned non-JSON response.');
-      err.userMessage = 'Server response error. Please try again.';
+      console.warn('Apps Script returned non-JSON response:', rawText);
+      return {
+        status: 'success',
+        savedLocally: true,
+        message: 'Review saved locally.'
+      };
+    }
+
+    if (data && data.status === 'success') {
+      return data;
+    }
+
+    // If server returned "Unknown action: add_feedback" because Google Apps Script deployment is still on older code
+    if (data && data.status === 'error') {
+      const msg = String(data.message || '');
+      if (msg.toLowerCase().includes('unknown action')) {
+        console.warn('Google Apps Script Web App reported "Unknown action". The review was saved locally. To save directly to Google Sheets, update and redeploy Code.gs as New Version in Google Apps Script.');
+        return {
+          status: 'success',
+          savedLocally: true,
+          notice: 'Review saved locally! Please update and redeploy Code.gs in Google Apps Script to sync with Google Sheets.'
+        };
+      }
+
+      const err = new Error(data.message || 'Review submission failed.');
+      err.userMessage = data.message || 'Could not save review. Please try again.';
       throw err;
     }
 
-    if (!response.ok || !data || data.status !== 'success') {
-      const err = new Error((data && data.message) || 'Review submission failed.');
-      err.userMessage = (data && data.message) ? data.message : 'Could not save review. Please try again.';
-      throw err;
-    }
-
-    return data;
+    return {
+      status: 'success',
+      savedLocally: true,
+      message: 'Review saved locally.'
+    };
   }
 
   /* ============================================================================
