@@ -67,6 +67,16 @@ function doGet(e) {
       });
     }
 
+    /* CHANGE 4: Reviews and feedback - GET all reviews from Feedback tab */
+    if (action === 'get_feedback' || action === 'get_reviews') {
+      const feedbackData = getSheetRows_(ss, SHEET_NAMES.FEEDBACK);
+      return createJsonResponse_({
+        status: 'success',
+        sheet: SHEET_NAMES.FEEDBACK,
+        data: feedbackData
+      });
+    }
+
     // 3. Optional: Get Ads as JSON
     if (action === 'get_ads') {
       const adsData = getSheetRows_(ss, SHEET_NAMES.ADS);
@@ -153,6 +163,54 @@ function doPost(e) {
           mobile: mobile,
           totalLeads: totalLeads,
           totalVisits: totalLeads
+        });
+      } finally {
+        lock.releaseLock();
+      }
+    }
+
+    /* CHANGE 4: Reviews and feedback - POST handler to save reviews to 'Feedback' sheet */
+    if (action === 'add_feedback' || action === 'submit_review') {
+      const name = String(payload.name || '').trim();
+      const message = String(payload.message || payload.text || '').trim();
+      const rating = Number(payload.rating) || 5;
+      const city = String(payload.city || payload.location || '').trim();
+
+      if (!name || !message || !city) {
+        return createJsonResponse_({
+          status: 'error',
+          message: 'All fields (Name, Review Message, Star Rating, and City) are required.'
+        });
+      }
+
+      const lock = LockService.getScriptLock();
+      try {
+        lock.waitLock(10000);
+
+        const ss = getSpreadsheet_();
+        const feedbackSheet = getOrCreateSheet_(ss, SHEET_NAMES.FEEDBACK, [
+          'Customer Name', 'Feedback Text', 'Rating (1-5)', 'Date / Location'
+        ]);
+
+        const dateCity = city + ' \u2022 ' + new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+        feedbackSheet.appendRow([
+          name,
+          message,
+          rating,
+          dateCity
+        ]);
+        SpreadsheetApp.flush();
+
+        return createJsonResponse_({
+          status: 'success',
+          message: 'Review saved successfully.',
+          data: {
+            name: name,
+            text: message,
+            rating: rating,
+            location: dateCity
+          }
         });
       } finally {
         lock.releaseLock();
@@ -282,23 +340,25 @@ function setupSpreadsheet() {
   const ss = getSpreadsheet_();
 
   // 1. Setup 'Menu' Sheet
-  // Columns: A: Image URL, B: Name, C: Description, D: Quantity & Unit, E: Price, F: Group
+  /* CHANGE 1: Menu availability column 'Available' added to headers and sample items */
+  // Columns: A: Image URL, B: Name, C: Description, D: Quantity & Unit, E: Price, F: Group, G: Available (YES/NO)
   const menuSheet = getOrCreateSheet_(ss, SHEET_NAMES.MENU, [
-    'Item Image URL', 'Item Name', 'Item Description', 'Quantity & Unit', 'Item Price', 'Item Group'
+    'Item Image URL', 'Item Name', 'Item Description', 'Quantity & Unit', 'Item Price', 'Item Group', 'Available'
   ]);
 
   if (menuSheet.getLastRow() === 1) {
     const sampleMenu = [
-      ['https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&auto=format&fit=crop&q=80', 'Shahi Besan Ladoo', 'Slow-roasted gram flour ladoos in pure desi cow ghee with crunchy almonds.', '500 gm', '340', 'Ladoo'],
-      ['https://images.unsplash.com/photo-1599488615731-7e5c2823ff28?w=600&auto=format&fit=crop&q=80', 'Dink & Dry Fruit Ladoo', 'Traditional edible gum ladoos made with organic jaggery and pure ghee.', '500 gm', '420', 'Ladoo'],
-      ['https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?w=600&auto=format&fit=crop&q=80', 'Tawa Jowar Bhakari', 'Soft, freshly made traditional sorghum flatbread puffed on clay tawa.', '4 pcs', '120', 'Bhakari'],
-      ['https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600&auto=format&fit=crop&q=80', 'Bajra Bhakari with Til', 'Warm pearl millet flatbread encrusted with toasted sesame seeds.', '4 pcs', '130', 'Bhakari'],
-      ['https://images.unsplash.com/photo-1505253758473-96b3015f240a?w=600&auto=format&fit=crop&q=80', 'Kolhapuri Lasun Shenga Chutney', 'Fiery roasted peanut and garlic dry thecha chutney with Byadgi chillies.', '250 gm', '140', 'Chutney'],
-      ['https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&auto=format&fit=crop&q=80', 'Poha Mirgund & Kurdai Papad', 'Sun-dried traditional flattened rice mirgund and fermented kurdai.', '250 gm', '160', 'Papad'],
-      ['https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600&auto=format&fit=crop&q=80', 'Maharashtrian Kairi Lonche', 'Traditional raw mango pickle cured with mustard, fenugreek, and cold-pressed oil.', '400 gm', '210', 'Pickle'],
-      ['https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&auto=format&fit=crop&q=80', 'Special Bhajani Chakli Flour', 'Signature roasted multi-grain flour with carom, cumin and coriander.', '1 kg', '260', 'Flour'],
-      ['https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&auto=format&fit=crop&q=80', 'Traditional Puran Poli (Desi Ghee)', 'Ultra-soft flatbread stuffed with golden chana dal and organic jaggery.', '5 pcs', '250', 'Poli'],
-      ['https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600&auto=format&fit=crop&q=80', 'Authentic Goda Masala', 'Royal aromatic sweet-and-spicy black masala hand-roasted with stone flower.', '200 gm', '180', 'Other']
+      ['https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&auto=format&fit=crop&q=80', 'Shahi Besan Ladoo', 'Slow-roasted gram flour ladoos in pure desi cow ghee with crunchy almonds.', '500 gm', '340', 'Ladoo', 'YES'],
+      ['https://images.unsplash.com/photo-1599488615731-7e5c2823ff28?w=600&auto=format&fit=crop&q=80', 'Dry Fruit Ladoo', 'Nutritious edible gum (dink) and dry fruit ladoos made with organic jaggery and pure cow ghee.', '1 box=6pcs', '200', 'Ladoo', 'YES'],
+      ['https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?w=600&auto=format&fit=crop&q=80', 'Tawa Jowar Bhakari', 'Soft, freshly made traditional sorghum flatbread puffed on clay tawa.', '4 pcs', '120', 'Bhakari', 'YES'],
+      ['https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600&auto=format&fit=crop&q=80', 'Bajra Bhakari with Til', 'Warm pearl millet flatbread encrusted with toasted sesame seeds.', '4 pcs', '130', 'Bhakari', 'YES'],
+      ['https://images.unsplash.com/photo-1505253758473-96b3015f240a?w=600&auto=format&fit=crop&q=80', 'Kolhapuri Lasun Shenga Chutney', 'Fiery roasted peanut and garlic dry thecha chutney with Byadgi chillies.', '250 gm', '140', 'Chutney', 'YES'],
+      ['https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&auto=format&fit=crop&q=80', 'Poha Mirgund & Kurdai Papad', 'Sun-dried traditional flattened rice mirgund and fermented kurdai.', '250 gm', '160', 'Papad', 'YES'],
+      ['https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600&auto=format&fit=crop&q=80', 'Maharashtrian Kairi Lonche', 'Traditional raw mango pickle cured with mustard, fenugreek, and cold-pressed oil.', '400 gm', '210', 'Pickle', 'YES'],
+      ['https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&auto=format&fit=crop&q=80', 'Special Bhajani Chakli Flour', 'Signature roasted multi-grain flour with carom, cumin and coriander.', '1 kg', '260', 'Flour', 'YES'],
+      ['https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&auto=format&fit=crop&q=80', 'Traditional Puran Poli (Desi Ghee)', 'Ultra-soft flatbread stuffed with golden chana dal and organic jaggery.', '5 pcs', '250', 'Poli', 'YES'],
+      ['https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600&auto=format&fit=crop&q=80', 'Authentic Goda Masala', 'Royal aromatic sweet-and-spicy black masala hand-roasted with stone flower.', '200 gm', '180', 'Other', 'YES'],
+      ['https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&auto=format&fit=crop&q=80', 'Special Ukadiche Modak', 'Steamed rice flour dumplings stuffed with fresh coconut and jaggery. (Seasonal)', '4 pcs', '180', 'Other', 'NO']
     ];
     sampleMenu.forEach(row => menuSheet.appendRow(row));
   }

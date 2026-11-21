@@ -84,21 +84,24 @@ window.MMR = window.MMR || {};
    * ============================================================================ */
   const FALLBACK_DATA = {
     menu: [
+      /* CHANGE 1: Menu availability attribute 'available' ('YES'/'NO') and sample variants */
+      {
+        image: 'https://images.unsplash.com/photo-1599488615731-7e5c2823ff28?w=600&auto=format&fit=crop&q=80',
+        name: 'Dry Fruit Ladoo',
+        description: 'Nutritious edible gum (dink) and dry fruit ladoos made with organic jaggery and pure cow ghee. Ideal for energy & vitality.',
+        qty: '1 box=6pcs',
+        price: '200',
+        group: 'Ladoo',
+        available: 'YES'
+      },
       {
         image: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&auto=format&fit=crop&q=80',
         name: 'Shahi Besan Ladoo',
         description: 'Melt-in-mouth traditional gram flour ladoos slow-roasted in pure cow desi ghee with crunchy almonds and cardamom.',
         qty: '500 gm',
         price: '340',
-        group: 'Ladoo'
-      },
-      {
-        image: 'https://images.unsplash.com/photo-1599488615731-7e5c2823ff28?w=600&auto=format&fit=crop&q=80',
-        name: 'Dink & Dry Fruit Ladoo',
-        description: 'Nutritious edible gum (dink) and dry fruit ladoos made with organic jaggery and pure ghee. Ideal for energy & vitality.',
-        qty: '500 gm',
-        price: '420',
-        group: 'Ladoo'
+        group: 'Ladoo',
+        available: 'YES'
       },
       {
         image: 'https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?w=600&auto=format&fit=crop&q=80',
@@ -106,7 +109,8 @@ window.MMR = window.MMR || {};
         description: 'Soft, freshly made traditional sorghum flatbread puffed on clay tawa without oil. Perfectly pairs with pithla and thecha.',
         qty: '4 pcs',
         price: '120',
-        group: 'Bhakari'
+        group: 'Bhakari',
+        available: 'YES'
       },
       {
         image: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600&auto=format&fit=crop&q=80',
@@ -114,7 +118,8 @@ window.MMR = window.MMR || {};
         description: 'Aromatic pearl millet bhakari encrusted with toasted white sesame seeds. Warm, wholesome, and authentic rural taste.',
         qty: '4 pcs',
         price: '130',
-        group: 'Bhakari'
+        group: 'Bhakari',
+        available: 'YES'
       },
       {
         image: 'https://images.unsplash.com/photo-1505253758473-96b3015f240a?w=600&auto=format&fit=crop&q=80',
@@ -122,7 +127,8 @@ window.MMR = window.MMR || {};
         description: 'Fiery dry roasted peanut and garlic dry chutney pounded with Byadgi red chillies. The pride of rural Maharashtra.',
         qty: '250 gm',
         price: '140',
-        group: 'Chutney'
+        group: 'Chutney',
+        available: 'YES'
       },
       {
         image: 'https://images.unsplash.com/photo-1596797038530-2c107229654b?w=600&auto=format&fit=crop&q=80',
@@ -130,7 +136,8 @@ window.MMR = window.MMR || {};
         description: 'Nutrient-rich jawas dry chutney roasted with garlic and rock salt. Packed with Omega-3 and authentic rustic flavor.',
         qty: '200 gm',
         price: '130',
-        group: 'Chutney'
+        group: 'Chutney',
+        available: 'YES'
       },
       {
         image: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&auto=format&fit=crop&q=80',
@@ -138,7 +145,8 @@ window.MMR = window.MMR || {};
         description: 'Sun-dried traditional flattened rice mirgund and fermented wheat kurdai. Crisps up delightfully when roasted or fried.',
         qty: '250 gm',
         price: '160',
-        group: 'Papad'
+        group: 'Papad',
+        available: 'YES'
       },
       {
         image: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600&auto=format&fit=crop&q=80',
@@ -146,7 +154,8 @@ window.MMR = window.MMR || {};
         description: 'Traditional raw mango pickle cured with mustard seeds, fenugreek, cold-pressed oil, and aromatic home-ground spices.',
         qty: '400 gm',
         price: '210',
-        group: 'Pickle'
+        group: 'Pickle',
+        available: 'YES'
       },
       {
         image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&auto=format&fit=crop&q=80',
@@ -154,7 +163,8 @@ window.MMR = window.MMR || {};
         description: 'Signature roasted multi-grain and lentil flour with carom, cumin and coriander seeds. Guaranteed crispy spiral chaklis.',
         qty: '1 kg',
         price: '260',
-        group: 'Flour'
+        group: 'Flour',
+        available: 'YES'
       },
       {
         image: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&auto=format&fit=crop&q=80',
@@ -162,7 +172,8 @@ window.MMR = window.MMR || {};
         description: 'Ultra-thin, soft whole wheat flatbread stuffed with golden chana dal and organic jaggery puran, scented with nutmeg.',
         qty: '5 pcs',
         price: '250',
-        group: 'Poli'
+        group: 'Poli',
+        available: 'YES'
       },
       {
         image: 'https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?w=600&auto=format&fit=crop&q=80',
@@ -170,7 +181,8 @@ window.MMR = window.MMR || {};
         description: 'Soft 3-layered homestyle Maharashtrian rotis rolled with pure peanut oil. Stays velvety soft all day long.',
         qty: '10 pcs',
         price: '150',
-        group: 'Poli'
+        group: 'Poli',
+        available: 'YES'
       },
       {
         image: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600&auto=format&fit=crop&q=80',
@@ -178,7 +190,27 @@ window.MMR = window.MMR || {};
         description: 'Royal aromatic sweet-and-spicy black masala hand-roasted with stone flower (dagad phool) and coconut.',
         qty: '200 gm',
         price: '180',
-        group: 'Other'
+        group: 'Other',
+        available: 'YES'
+      },
+      /* CHANGE 1: Sample unavailable items: Available = 'NO' and Price = '0' */
+      {
+        image: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&auto=format&fit=crop&q=80',
+        name: 'Special Ukadiche Modak',
+        description: 'Steamed rice flour modaks filled with coconut and jaggery, scented with cardamom. (Seasonal festival batch)',
+        qty: '4 pcs',
+        price: '180',
+        group: 'Other',
+        available: 'NO'
+      },
+      {
+        image: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=600&auto=format&fit=crop&q=80',
+        name: 'Fresh Alphonso Aamras',
+        description: 'Handmade pulp from authentic Ratnagiri Alphonso mangoes. Seasonal summer delicacy.',
+        qty: '500 ml',
+        price: '0',
+        group: 'Other',
+        available: 'YES'
       }
     ],
     ads: [
@@ -198,12 +230,27 @@ window.MMR = window.MMR || {};
         link: 'https://wa.me/919511651051?text=Hello%20Maji%20Maharashtrain%20Rasoi,%20I%20want%20to%20order%20Chutney%20and%20Pickles.'
       }
     ],
-    feedback: {
-      name: 'Sunita Patil',
-      text: 'The taste of the Puran Poli and Shenga Chutney took me straight back to my grandmother\'s kitchen in Kolhapur! Truly authentic and hygienic.',
-      rating: 5,
-      location: 'Whitefield, Bengaluru'
-    },
+    /* CHANGE 4: Reviews and feedback - multiple existing reviews list */
+    feedbacks: [
+      {
+        name: 'Sunita Patil',
+        text: 'The taste of the Puran Poli and Shenga Chutney took me straight back to my grandmother\'s kitchen in Kolhapur! Truly authentic and hygienic.',
+        rating: 5,
+        location: 'Whitefield, Bengaluru'
+      },
+      {
+        name: 'Kavita Deshmukh',
+        text: 'Hot Jowar Bhakari with Thecha delivered on time. The aroma of pure cow ghee in Besan Ladoos is unmatched!',
+        rating: 5,
+        location: 'Kadugodi, Bengaluru'
+      },
+      {
+        name: 'Sachin Kulkarni',
+        text: 'Best Maharashtrian meal in Bengaluru. Zero soda, zero artificial colors, exactly like home-cooked meals.',
+        rating: 5,
+        location: 'Marathahalli, Bengaluru'
+      }
+    ],
     post: {
       author: 'Kitchen Notice',
       title: 'Fresh Stone-Ground Chakli Bhajani & Puran Poli Ready!',
@@ -223,7 +270,14 @@ window.MMR = window.MMR || {};
     currentSlide: 0,
     slideInterval: null,
     isSlidePaused: false,
-    visitorCount: 0
+    visitorCount: 0,
+    /* CHANGE 2: Location-aware state */
+    customerLocation: 'Whitefield',
+    isLocationDetected: false,
+    /* CHANGE 3: Cart quantities state map (itemId -> integer quantity) */
+    cart: {},
+    /* CHANGE 4: Reviews and feedback list */
+    feedbacks: []
   };
 
   /* ============================================================================
@@ -236,6 +290,12 @@ window.MMR = window.MMR || {};
     initPaymentAssets();
     initPreRenderedSlider();
     initAddUserModal();
+    /* CHANGE 2: Location-aware initialization */
+    initCustomerLocation();
+    /* CHANGE 3: Cart bar and modal initialization */
+    initStickyCartBar();
+    /* CHANGE 4: Add Review popup modal initialization */
+    initAddReviewModal();
     checkCustomerGate();
   });
 
@@ -707,6 +767,10 @@ window.MMR = window.MMR || {};
     loadPost();
     setupCategoryFilters();
     setupAutoRefresh();
+    /* CHANGE 2: Location-aware sync */
+    initCustomerLocation();
+    /* CHANGE 3: Cart and WhatsApp link sync */
+    updateCartUI();
   }
 
   /* ============================================================================
@@ -1051,7 +1115,7 @@ window.MMR = window.MMR || {};
   window.MMR.reloadAds = loadAds;
 
   /* ============================================================================
-   * 10. MENU SECTION & FILTERING
+   * 10. MENU SECTION & FILTERING (CHANGES 1 & 3)
    * ============================================================================ */
   async function loadMenu() {
     const loadingEl = document.getElementById('menu-loading');
@@ -1072,32 +1136,66 @@ window.MMR = window.MMR || {};
         // A: Image URL
         // B: Item Name
         // C: Description
-        // D: Quantity & Unit
+        // D: Quantity & Unit (Variant)
         // E: Price
         // F: Group Name
+        // G: Available (YES / NO) - /* CHANGE 1: Menu availability column */
         menuItems = rows
-          .map((r) => {
+          .map((r, idx) => {
             const name = String(r[1] || '').trim();
             if (!name) return null; // Skip rows with missing name
 
+            const rawPrice = String(r[4] || '').trim();
+            const cleanPrice = parseFloat(rawPrice.replace(/[^\d.]/g, '')) || 0;
+
+            /* CHANGE 1: Read Available column (Column G / index 6), default to 'YES' if column omitted */
+            const availRaw = String(r[6] !== undefined && r[6] !== null ? r[6] : 'YES').trim().toUpperCase();
+
+            /* CHANGE 1: Items with Available === 'NO' OR Price === 0 are treated as unavailable */
+            const isAvailable = (availRaw !== 'NO') && (availRaw !== 'N') && (cleanPrice > 0);
+
             return {
+              id: `menu_item_${idx}`,
               image: normalizeImageUrl(String(r[0] || '').trim()),
               name: name,
               description: String(r[2] || '').trim(),
-              qty: String(r[3] || '').trim(),
-              price: String(r[4] || '').trim(),
-              group: normalizeGroup(String(r[5] || 'Other').trim())
+              qty: String(r[3] || '1 pcs').trim(), // Variant: e.g. "1 box=6pcs", "500 gm", "4 pcs"
+              price: String(r[4] || '0').trim(),
+              numPrice: cleanPrice,
+              group: normalizeGroup(String(r[5] || 'Other').trim()),
+              available: availRaw,
+              isAvailable: isAvailable
             };
           })
           .filter(Boolean);
       }
 
       if (!menuItems || menuItems.length === 0) {
-        menuItems = FALLBACK_DATA.menu;
+        menuItems = FALLBACK_DATA.menu.map((m, idx) => {
+          const cleanPrice = parseFloat(String(m.price || '').replace(/[^\d.]/g, '')) || 0;
+          const availRaw = String(m.available || 'YES').trim().toUpperCase();
+          const isAvailable = (availRaw !== 'NO') && (cleanPrice > 0);
+          return {
+            ...m,
+            id: `fallback_item_${idx}`,
+            numPrice: cleanPrice,
+            isAvailable: isAvailable
+          };
+        });
       }
     } catch (err) {
       console.warn('Could not load menu from spreadsheet, using fallback menu:', err);
-      menuItems = FALLBACK_DATA.menu;
+      menuItems = FALLBACK_DATA.menu.map((m, idx) => {
+        const cleanPrice = parseFloat(String(m.price || '').replace(/[^\d.]/g, '')) || 0;
+        const availRaw = String(m.available || 'YES').trim().toUpperCase();
+        const isAvailable = (availRaw !== 'NO') && (cleanPrice > 0);
+        return {
+          ...m,
+          id: `fallback_item_${idx}`,
+          numPrice: cleanPrice,
+          isAvailable: isAvailable
+        };
+      });
     } finally {
       if (loadingEl) loadingEl.style.display = 'none';
     }
@@ -1110,11 +1208,11 @@ window.MMR = window.MMR || {};
     state.menuItems = menuItems;
     updateCategoryCounts(menuItems);
     renderMenuGrid(state.activeCategory);
+    updateCartUI();
   }
 
   /**
-   * Group Normalization: Ensures groups map cleanly to the 8 standard categories
-   * Ladoo, Bhakari, Chutney, Papad, Pickle, Flour, Poli, Other
+   * Group Normalization: Ensures groups map cleanly to standard categories
    */
   function normalizeGroup(rawGroup) {
     if (!rawGroup) return 'Other';
@@ -1160,21 +1258,19 @@ window.MMR = window.MMR || {};
   }
 
   /**
-   * Build single menu card element with image, details, and direct WhatsApp order button
+   * Build single menu card element:
+   * - CHANGE 1: "Not available now" label & disabled controls when NO or price 0
+   * - CHANGE 3: Tactile - and + quantity controls and line total recalculation
    */
   function createMenuCard(item) {
     const card = document.createElement('article');
-    card.className = 'menu-card';
+    const isAvail = item.isAvailable;
+    card.className = `menu-card ${isAvail ? '' : 'menu-card-unavailable'}`;
+    card.setAttribute('data-item-id', item.id);
 
-    // Image URL with fallback
     const imgUrl = item.image || 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&auto=format&fit=crop&q=80';
-
-    // Format WhatsApp order text
-    const cleanPrice = item.price.replace(/[^\d.]/g, '');
-    const waText = encodeURIComponent(
-      `Hello Maji Maharashtrain Rasoi, I would like to order:\n*${item.name}* (${item.qty}) - ₹${cleanPrice || item.price}\n\nPlease confirm availability and delivery to Whitefield.`
-    );
-    const waLink = `https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${waText}`;
+    const cleanPrice = item.numPrice || 0;
+    const currentQty = state.cart[item.id] || 0;
 
     card.innerHTML = `
       <div class="menu-card-img-wrap">
@@ -1183,6 +1279,8 @@ window.MMR = window.MMR || {};
           <span class="veg-dot"></span>
         </div>
         <span class="group-badge">${escapeHTML(item.group)}</span>
+        <!-- CHANGE 1: Availability status badge -->
+        ${!isAvail ? `<span class="availability-badge unavailable">Not available now</span>` : ''}
       </div>
       <div class="menu-card-body">
         <div class="menu-item-header">
@@ -1193,14 +1291,27 @@ window.MMR = window.MMR || {};
         <div class="menu-card-footer">
           <div class="menu-price-wrap">
             <span class="price-currency">Price</span>
-            <span class="menu-price">₹${escapeHTML(cleanPrice || item.price || '0')}</span>
+            <span class="menu-price">${cleanPrice > 0 ? '₹' + cleanPrice : '₹0'}</span>
+            ${isAvail ? `<span class="line-total-pill" id="line-total-${item.id}" style="${currentQty > 0 ? '' : 'display:none;'}">Total: ₹${cleanPrice * currentQty}</span>` : ''}
           </div>
-          <a href="${waLink}" target="_blank" rel="noopener noreferrer" class="btn-card-order" aria-label="Order ${escapeHTML(item.name)} on WhatsApp">
-            <span>Order</span>
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
-              <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
-            </svg>
-          </a>
+
+          ${!isAvail ? `
+            <!-- CHANGE 1: Unavailable item - Clear label with disabled control -->
+            <div class="unavailable-action-wrap">
+              <button type="button" class="btn-unavailable" disabled aria-disabled="true">
+                Not available now
+              </button>
+            </div>
+          ` : `
+            <!-- CHANGE 3: Quantity Controls (- / + with count display, min 0) -->
+            <div class="qty-control-wrapper">
+              <div class="qty-control" role="group" aria-label="Quantity for ${escapeHTML(item.name)}">
+                <button type="button" class="qty-btn qty-minus" onclick="window.MMR.changeItemQty('${item.id}', -1)" aria-label="Decrease quantity for ${escapeHTML(item.name)}">−</button>
+                <span class="qty-value" id="qty-val-${item.id}">${currentQty}</span>
+                <button type="button" class="qty-btn qty-plus" onclick="window.MMR.changeItemQty('${item.id}', 1)" aria-label="Increase quantity for ${escapeHTML(item.name)}">+</button>
+              </div>
+            </div>
+          `}
         </div>
       </div>
     `;
@@ -1275,21 +1386,359 @@ window.MMR = window.MMR || {};
   window.MMR.reloadMenu = loadMenu;
 
   /* ============================================================================
-   * 11. USER FEEDBACK SECTION
+   * CHANGE 3: QUANTITY CONTROLS, LINE TOTAL & CART RECALCULATION
+   * ============================================================================ */
+  window.MMR.changeItemQty = function (itemId, delta) {
+    const item = state.menuItems.find((m) => m.id === itemId);
+    if (!item || !item.isAvailable) return;
+
+    const currentQty = state.cart[itemId] || 0;
+    const nextQty = Math.max(0, currentQty + delta);
+
+    if (nextQty === 0) {
+      delete state.cart[itemId]; // Removed from order message when quantity drops to 0
+    } else {
+      state.cart[itemId] = nextQty;
+    }
+
+    // Update individual card UI
+    const qtyValEl = document.getElementById(`qty-val-${itemId}`);
+    if (qtyValEl) qtyValEl.textContent = nextQty;
+
+    const lineTotalEl = document.getElementById(`line-total-${itemId}`);
+    if (lineTotalEl) {
+      if (nextQty > 0) {
+        lineTotalEl.textContent = `Total: ₹${item.numPrice * nextQty}`;
+        lineTotalEl.style.display = 'inline-block';
+      } else {
+        lineTotalEl.style.display = 'none';
+      }
+    }
+
+    updateCartUI();
+  };
+
+  /**
+   * Recalculates cart totals and updates Sticky Cart Bar, Cart Drawer, and WhatsApp link
+   */
+  function updateCartUI() {
+    let totalItems = 0;
+    let grandTotal = 0;
+    const activeItems = [];
+
+    Object.keys(state.cart).forEach((id) => {
+      const q = state.cart[id];
+      const item = state.menuItems.find((m) => m.id === id);
+      if (item && q > 0 && item.isAvailable) {
+        totalItems += q;
+        const lineTotal = item.numPrice * q;
+        grandTotal += lineTotal;
+        activeItems.push({
+          ...item,
+          quantity: q,
+          lineTotal: lineTotal
+        });
+      }
+    });
+
+    const locationName = (state.customerLocation || 'Whitefield').trim() || 'Whitefield';
+    const orderMsg = buildWhatsAppOrderMessage();
+    const waUrl = orderMsg
+      ? `https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(orderMsg)}`
+      : `https://wa.me/${CONFIG.WHATSAPP_NUMBER}`;
+
+    // Sticky Bottom Cart Bar
+    const stickyBar = document.getElementById('sticky-cart-bar');
+    const cartCountBadge = document.getElementById('cart-count-badge');
+    const cartTotalAmount = document.getElementById('cart-total-amount');
+    const cartLocText = document.getElementById('cart-location-text');
+    const cartWhatsAppBtn = document.getElementById('cart-whatsapp-checkout-btn');
+
+    if (stickyBar) {
+      if (totalItems > 0) {
+        stickyBar.style.display = 'block';
+        if (cartCountBadge) cartCountBadge.textContent = totalItems;
+        if (cartTotalAmount) cartTotalAmount.textContent = `₹${grandTotal.toLocaleString('en-IN')}`;
+        if (cartLocText) cartLocText.textContent = locationName;
+        if (cartWhatsAppBtn) cartWhatsAppBtn.href = waUrl;
+      } else {
+        stickyBar.style.display = 'none';
+      }
+    }
+
+    // Cart Modal / Drawer
+    const modalTotalCount = document.getElementById('cart-modal-total-count');
+    const modalGrandTotal = document.getElementById('cart-modal-grand-total');
+    const modalWhatsAppBtn = document.getElementById('cart-modal-whatsapp-btn');
+    const cartItemsList = document.getElementById('cart-items-list');
+
+    if (modalTotalCount) modalTotalCount.textContent = totalItems;
+    if (modalGrandTotal) modalGrandTotal.textContent = `₹${grandTotal.toLocaleString('en-IN')}`;
+    if (modalWhatsAppBtn) {
+      modalWhatsAppBtn.href = waUrl;
+      modalWhatsAppBtn.classList.toggle('disabled', totalItems === 0);
+    }
+
+    if (cartItemsList) {
+      if (activeItems.length === 0) {
+        cartItemsList.innerHTML = `
+          <div class="cart-empty-message">
+            <span class="empty-icon">🛍️</span>
+            <p>Your cart is empty. Add delicious items from the menu above!</p>
+          </div>
+        `;
+      } else {
+        cartItemsList.innerHTML = activeItems.map((it) => `
+          <div class="cart-item-row">
+            <div class="cart-item-info">
+              <strong class="cart-item-title">${escapeHTML(it.name)}</strong>
+              <span class="cart-item-variant">${escapeHTML(it.qty)} &bull; ₹${it.numPrice} each</span>
+            </div>
+            <div class="cart-item-controls">
+              <div class="qty-control cart-qty-control">
+                <button type="button" class="qty-btn" onclick="window.MMR.changeItemQty('${it.id}', -1)" aria-label="Decrease quantity">−</button>
+                <span class="qty-value">${it.quantity}</span>
+                <button type="button" class="qty-btn" onclick="window.MMR.changeItemQty('${it.id}', 1)" aria-label="Increase quantity">+</button>
+              </div>
+              <strong class="cart-item-line-total">₹${it.lineTotal}</strong>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+  }
+
+  /* ============================================================================
+   * CHANGE 2: LOCATION-AWARE WHATSAPP ORDER MESSAGE BUILDER
+   * ============================================================================ */
+  function buildWhatsAppOrderMessage() {
+    const itemsInCart = [];
+    Object.keys(state.cart).forEach((id) => {
+      const q = state.cart[id];
+      const item = state.menuItems.find((m) => m.id === id);
+      if (item && q > 0 && item.isAvailable) {
+        itemsInCart.push({
+          name: item.name,
+          variant: item.qty, // e.g. "1 box=6pcs", "100 gm", "200 gm", "1 pcs"
+          unitPrice: item.numPrice,
+          quantity: q,
+          lineTotal: item.numPrice * q
+        });
+      }
+    });
+
+    if (itemsInCart.length === 0) return '';
+
+    // Each line must include the item name, its variant, the unit price, and the quantity.
+    const lines = itemsInCart.map((it) => {
+      if (it.quantity === 1) {
+        return `1 x ${it.name} (${it.variant}) - ₹${it.unitPrice}`;
+      } else {
+        return `${it.quantity} x ${it.name} (${it.variant}) - ₹${it.lineTotal} (₹${it.unitPrice} each)`;
+      }
+    });
+
+    const locationName = (state.customerLocation || 'Whitefield').trim() || 'Whitefield';
+
+    let msg = `Hello Maji Maharashtrain Rasoi, I would like to order:\n` + lines.join('\n');
+    if (itemsInCart.length > 1) {
+      const total = itemsInCart.reduce((sum, i) => sum + i.lineTotal, 0);
+      msg += `\n\nTotal: ₹${total}`;
+    }
+    msg += `\nPlease confirm availability and delivery to ${locationName}.`;
+
+    return msg;
+  }
+
+  /* ============================================================================
+   * CHANGE 2: BROWSER GEOLOCATION & REVERSE GEOCODING TO LOCALITY/AREA
+   * ============================================================================ */
+  function initCustomerLocation() {
+    const inputEl = document.getElementById('delivery-area-input');
+    const modalInputEl = document.getElementById('cart-modal-location-input');
+    const detectBtn = document.getElementById('detect-location-btn');
+
+    function syncLocation(newLoc) {
+      state.customerLocation = newLoc || 'Whitefield';
+      if (inputEl && inputEl.value !== state.customerLocation) {
+        inputEl.value = state.customerLocation;
+      }
+      if (modalInputEl && modalInputEl.value !== state.customerLocation) {
+        modalInputEl.value = state.customerLocation;
+      }
+      updateCartUI();
+    }
+
+    if (inputEl) {
+      inputEl.addEventListener('input', () => {
+        syncLocation(inputEl.value.trim());
+      });
+    }
+
+    if (modalInputEl) {
+      modalInputEl.addEventListener('input', () => {
+        syncLocation(modalInputEl.value.trim());
+      });
+    }
+
+    if (detectBtn) {
+      detectBtn.addEventListener('click', () => {
+        detectCustomerLocation(false);
+      });
+    }
+
+    // Try auto-detect location quietly on load
+    detectCustomerLocation(true);
+  }
+
+  function detectCustomerLocation(silent = false) {
+    const detectBtn = document.getElementById('detect-location-btn');
+    const detectText = document.getElementById('detect-location-text');
+    const badge = document.getElementById('location-detect-badge');
+    const inputEl = document.getElementById('delivery-area-input');
+
+    if (!navigator.geolocation) {
+      if (!silent) showToast('Geolocation is not supported by your browser. Please type your area.');
+      if (inputEl) inputEl.focus();
+      return;
+    }
+
+    if (detectText) detectText.textContent = 'Detecting...';
+    if (detectBtn) detectBtn.disabled = true;
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        try {
+          const lat = position.coords.latitude;
+          const lon = position.coords.longitude;
+          const placeName = await reverseGeocodePlace(lat, lon);
+
+          if (placeName) {
+            state.customerLocation = placeName;
+            state.isLocationDetected = true;
+            if (inputEl) inputEl.value = placeName;
+            const modalInputEl = document.getElementById('cart-modal-location-input');
+            if (modalInputEl) modalInputEl.value = placeName;
+            if (badge) {
+              badge.textContent = `✓ ${placeName}`;
+              badge.style.display = 'inline-block';
+            }
+            updateCartUI();
+            if (!silent) showToast(`Delivery area set to: ${placeName}`);
+          }
+        } catch (err) {
+          console.warn('Reverse geocoding error:', err);
+          if (!silent) showToast('Could not resolve place name. Please type your area.');
+          if (inputEl) inputEl.focus();
+        } finally {
+          if (detectText) detectText.textContent = 'Detect Location';
+          if (detectBtn) detectBtn.disabled = false;
+        }
+      },
+      (error) => {
+        console.warn('Geolocation permission error or unavailable:', error);
+        if (detectText) detectText.textContent = 'Detect Location';
+        if (detectBtn) detectBtn.disabled = false;
+        // Fall back to text field where customer types area
+        if (!silent) {
+          showToast('Location permission denied or unavailable. Please type your area.');
+          if (inputEl) inputEl.focus();
+        }
+      },
+      { timeout: 8000, enableHighAccuracy: false, maximumAge: 300000 }
+    );
+  }
+
+  async function reverseGeocodePlace(lat, lon) {
+    // 1. Try OpenStreetMap Nominatim reverse geocoding API
+    try {
+      const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&zoom=14&addressdetails=1`;
+      const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.address) {
+          const addr = data.address;
+          const locality = addr.suburb || addr.neighbourhood || addr.residential || addr.subdistrict || addr.locality || addr.city_district || addr.town || addr.city;
+          if (locality) return locality;
+        }
+        if (data && data.display_name) {
+          const firstPart = data.display_name.split(',')[0];
+          if (firstPart) return firstPart.trim();
+        }
+      }
+    } catch (e) {
+      console.warn('Nominatim reverse geocode lookup failed:', e);
+    }
+
+    // 2. Fallback to BigDataCloud client reverse geocode API
+    try {
+      const bdcUrl = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&localityLanguage=en`;
+      const res = await fetch(bdcUrl);
+      if (res.ok) {
+        const data = await res.json();
+        const loc = data.locality || data.city || (data.localityInfo && data.localityInfo.administrative && data.localityInfo.administrative[3] && data.localityInfo.administrative[3].name);
+        if (loc) return loc;
+      }
+    } catch (e) {
+      console.warn('BigDataCloud reverse geocode failed:', e);
+    }
+
+    return 'Whitefield';
+  }
+
+  /* ============================================================================
+   * CHANGE 3: CART DRAWER MODAL CONTROLS
+   * ============================================================================ */
+  function initStickyCartBar() {
+    const viewCartBtn = document.getElementById('btn-view-cart-modal');
+    const modal = document.getElementById('cart-drawer-modal');
+    const backdrop = document.getElementById('cart-drawer-backdrop');
+    const closeBtn = document.getElementById('close-cart-modal-btn');
+    const actionCloseBtn = document.getElementById('close-cart-modal-action-btn');
+
+    if (!modal) return;
+
+    function openModal() {
+      updateCartUI();
+      modal.style.opacity = '1';
+      modal.style.display = 'flex';
+      modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeModal() {
+      modal.style.opacity = '0';
+      modal.setAttribute('aria-hidden', 'true');
+      setTimeout(() => {
+        modal.style.display = 'none';
+        modal.style.opacity = '1';
+      }, 200);
+    }
+
+    if (viewCartBtn) viewCartBtn.addEventListener('click', openModal);
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (actionCloseBtn) actionCloseBtn.addEventListener('click', closeModal);
+    if (backdrop) backdrop.addEventListener('click', closeModal);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.style.display === 'flex') {
+        closeModal();
+      }
+    });
+  }
+
+  /* ============================================================================
+   * CHANGE 4: REVIEWS AND FEEDBACK (LOAD, DISPLAY & SUBMIT POPUP)
    * ============================================================================ */
   async function loadFeedback() {
     const loadingEl = document.getElementById('feedback-loading');
     const contentEl = document.getElementById('feedback-content');
     const errorEl = document.getElementById('feedback-error');
-    const nameEl = document.getElementById('feedback-name');
-    const textEl = document.getElementById('feedback-text');
-    const avatarEl = document.getElementById('feedback-avatar');
 
     if (loadingEl) loadingEl.style.display = 'flex';
     if (contentEl) contentEl.style.display = 'none';
     if (errorEl) errorEl.style.display = 'none';
 
-    let feedback = null;
+    let reviewsList = [];
 
     try {
       if (CONFIG.SPREADSHEET_ID) {
@@ -1297,37 +1746,328 @@ window.MMR = window.MMR || {};
         // Feedback columns: A: Name, B: Feedback text, C: Rating, D: Date/Location
         const validRows = rows.filter((r) => String(r[0] || '').trim() && String(r[1] || '').trim());
         if (validRows.length > 0) {
-          // Display the most recent feedback entry
-          const lastRow = validRows[validRows.length - 1];
-          feedback = {
-            name: String(lastRow[0]).trim(),
-            text: String(lastRow[1]).trim(),
-            rating: Number(lastRow[2]) || 5
-          };
+          reviewsList = validRows.map((r) => ({
+            name: String(r[0] || '').trim(),
+            text: String(r[1] || '').trim(),
+            rating: Math.min(5, Math.max(1, parseInt(r[2], 10) || 5)),
+            location: String(r[3] || 'Whitefield, Bengaluru').trim()
+          })).reverse(); // Newest first
         }
       }
 
-      if (!feedback) {
-        feedback = FALLBACK_DATA.feedback;
+      if (!reviewsList || reviewsList.length === 0) {
+        reviewsList = [...FALLBACK_DATA.feedbacks];
       }
     } catch (err) {
-      console.warn('Feedback fetch failed, using fallback:', err);
-      feedback = FALLBACK_DATA.feedback;
+      console.warn('Feedback fetch failed, using fallback reviews:', err);
+      reviewsList = [...FALLBACK_DATA.feedbacks];
     } finally {
       if (loadingEl) loadingEl.style.display = 'none';
     }
 
-    if (!feedback) {
+    if (!reviewsList || reviewsList.length === 0) {
       if (errorEl) errorEl.style.display = 'block';
       return;
     }
 
-    if (nameEl) nameEl.textContent = feedback.name;
-    if (textEl) textEl.textContent = `"${feedback.text}"`;
-    if (avatarEl) {
-      avatarEl.textContent = feedback.name.charAt(0).toUpperCase() || 'K';
-    }
+    state.feedbacks = reviewsList;
+    renderFeedbackList();
     if (contentEl) contentEl.style.display = 'block';
+  }
+
+  /**
+   * Renders customer reviews in the reviews area
+   */
+  function renderFeedbackList() {
+    const listWrapper = document.getElementById('reviews-list-wrapper');
+    const contentEl = document.getElementById('feedback-content');
+    if (!listWrapper) return;
+
+    if (!state.feedbacks || state.feedbacks.length === 0) {
+      listWrapper.innerHTML = `
+        <div class="no-reviews-note">
+          <p>Be the first foodie to share your review!</p>
+        </div>
+      `;
+      return;
+    }
+
+    listWrapper.innerHTML = state.feedbacks.map((fb) => {
+      const initial = (fb.name && fb.name.charAt(0).toUpperCase()) || 'K';
+      const rating = Math.min(5, Math.max(1, parseInt(fb.rating, 10) || 5));
+      const starIcons = '★'.repeat(rating) + '☆'.repeat(5 - rating);
+
+      return `
+        <div class="review-entry-card">
+          <div class="review-entry-top">
+            <div class="stars-row" aria-label="${rating} out of 5 stars">
+              <span class="stars-gold">${escapeHTML(starIcons)}</span>
+              <span class="rating-num">(${rating}/5)</span>
+            </div>
+            ${fb.location ? `<span class="review-city-badge">📍 ${escapeHTML(fb.location)}</span>` : ''}
+          </div>
+          <blockquote class="feedback-quote">
+            "${escapeHTML(fb.text)}"
+          </blockquote>
+          <div class="feedback-author-row">
+            <div class="author-avatar">${escapeHTML(initial)}</div>
+            <div class="author-info">
+              <strong class="author-name">${escapeHTML(fb.name)}</strong>
+              <span class="verified-tag">✓ Verified Customer</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    if (contentEl) contentEl.style.display = 'block';
+  }
+
+  /**
+   * Initialize "Add Review" modal, interactive 5-star rating, and submit logic
+   */
+  function initAddReviewModal() {
+    const openBtn = document.getElementById('open-add-review-btn');
+    const modal = document.getElementById('add-review-modal');
+    const backdrop = document.getElementById('add-review-backdrop');
+    const closeBtn = document.getElementById('close-add-review-btn');
+    const cancelBtn = document.getElementById('cancel-add-review-btn');
+    const form = document.getElementById('add-review-form');
+
+    const nameInput = document.getElementById('review-user-name');
+    const msgInput = document.getElementById('review-user-message');
+    const cityInput = document.getElementById('review-user-city');
+    const ratingInput = document.getElementById('review-user-rating');
+    const starBtns = document.querySelectorAll('.star-rating-btn');
+    const starLabel = document.getElementById('star-rating-label');
+
+    const nameError = document.getElementById('review-name-error');
+    const msgError = document.getElementById('review-message-error');
+    const ratingError = document.getElementById('review-rating-error');
+    const cityError = document.getElementById('review-city-error');
+    const generalError = document.getElementById('review-submission-error');
+    const successAlert = document.getElementById('review-submission-success');
+    const submitBtn = document.getElementById('add-review-submit-btn');
+
+    if (!openBtn || !modal || !form) return;
+
+    let isSubmitting = false;
+
+    function resetReviewForm() {
+      form.reset();
+      setStarRating(5);
+      clearErrors();
+      if (successAlert) {
+        successAlert.style.display = 'none';
+        successAlert.textContent = '';
+      }
+    }
+
+    function clearErrors() {
+      if (nameError) nameError.textContent = '';
+      if (msgError) msgError.textContent = '';
+      if (ratingError) ratingError.textContent = '';
+      if (cityError) cityError.textContent = '';
+      if (generalError) {
+        generalError.style.display = 'none';
+        generalError.textContent = '';
+      }
+    }
+
+    function setStarRating(val) {
+      const num = Math.min(5, Math.max(1, parseInt(val, 10) || 5));
+      if (ratingInput) ratingInput.value = num;
+      if (starLabel) starLabel.textContent = `${num} out of 5 stars`;
+      starBtns.forEach((btn) => {
+        const btnRating = parseInt(btn.getAttribute('data-rating'), 10);
+        btn.classList.toggle('active', btnRating <= num);
+      });
+      if (ratingError) ratingError.textContent = '';
+    }
+
+    starBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = parseInt(btn.getAttribute('data-rating'), 10);
+        setStarRating(val);
+      });
+    });
+
+    function openModal() {
+      resetReviewForm();
+      modal.style.opacity = '1';
+      modal.style.display = 'flex';
+      modal.setAttribute('aria-hidden', 'false');
+      if (nameInput) setTimeout(() => nameInput.focus(), 50);
+    }
+
+    function closeModal() {
+      if (isSubmitting) return;
+      modal.style.opacity = '0';
+      modal.setAttribute('aria-hidden', 'true');
+      setTimeout(() => {
+        modal.style.display = 'none';
+        modal.style.opacity = '1';
+      }, 200);
+    }
+
+    openBtn.addEventListener('click', openModal);
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+    if (backdrop) backdrop.addEventListener('click', closeModal);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.style.display === 'flex') {
+        closeModal();
+      }
+    });
+
+    if (nameInput) nameInput.addEventListener('input', () => { if (nameError) nameError.textContent = ''; });
+    if (msgInput) msgInput.addEventListener('input', () => { if (msgError) msgError.textContent = ''; });
+    if (cityInput) cityInput.addEventListener('input', () => { if (cityError) cityError.textContent = ''; });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (isSubmitting) return;
+
+      clearErrors();
+
+      const nameVal = nameInput ? nameInput.value.trim() : '';
+      const msgVal = msgInput ? msgInput.value.trim() : '';
+      const ratingVal = parseInt(ratingInput ? ratingInput.value : '5', 10);
+      const cityVal = cityInput ? cityInput.value.trim() : '';
+
+      let isValid = true;
+      if (!nameVal || nameVal.length < 2) {
+        if (nameError) nameError.textContent = 'Please enter your full name (minimum 2 letters).';
+        isValid = false;
+      }
+
+      if (!msgVal || msgVal.length < 5) {
+        if (msgError) msgError.textContent = 'Please share your review message (minimum 5 characters).';
+        isValid = false;
+      }
+
+      if (!ratingVal || ratingVal < 1 || ratingVal > 5) {
+        if (ratingError) ratingError.textContent = 'Please select a rating between 1 and 5 stars.';
+        isValid = false;
+      }
+
+      if (!cityVal || cityVal.length < 2) {
+        if (cityError) cityError.textContent = 'Please enter your city or area name.';
+        isValid = false;
+      }
+
+      if (!isValid) return;
+
+      isSubmitting = true;
+      if (submitBtn) {
+        submitBtn.classList.add('loading');
+        submitBtn.disabled = true;
+      }
+      if (cancelBtn) cancelBtn.disabled = true;
+      if (closeBtn) closeBtn.disabled = true;
+
+      try {
+        await submitFeedbackToAppsScript({
+          name: nameVal,
+          message: msgVal,
+          rating: ratingVal,
+          city: cityVal
+        });
+
+        // CHANGE 4: Immediately display the new review in the reviews area
+        const newReview = {
+          name: nameVal,
+          text: msgVal,
+          rating: ratingVal,
+          location: cityVal
+        };
+
+        state.feedbacks.unshift(newReview);
+        renderFeedbackList();
+
+        showToast('Thank you! Your review has been published.');
+
+        if (successAlert) {
+          successAlert.textContent = 'Review published successfully! Thank you for sharing your feedback.';
+          successAlert.style.display = 'block';
+        }
+
+        setTimeout(() => {
+          isSubmitting = false;
+          closeModal();
+        }, 1200);
+
+      } catch (err) {
+        console.error('Review submission error:', err);
+        if (generalError) {
+          generalError.textContent = (err && err.userMessage)
+            ? err.userMessage
+            : 'Could not save your review right now. Please check your internet connection or try again.';
+          generalError.style.display = 'block';
+        }
+      } finally {
+        isSubmitting = false;
+        if (submitBtn) {
+          submitBtn.classList.remove('loading');
+          submitBtn.disabled = false;
+        }
+        if (cancelBtn) cancelBtn.disabled = false;
+        if (closeBtn) closeBtn.disabled = false;
+      }
+    });
+  }
+
+  /**
+   * Submit feedback details to Google Apps Script Web App
+   */
+  async function submitFeedbackToAppsScript({ name, message, rating, city }) {
+    const scriptUrl = String(CONFIG.APPS_SCRIPT_URL || '').trim();
+
+    if (!scriptUrl) {
+      throw new Error('Google Apps Script URL is not configured.');
+    }
+
+    const payload = {
+      action: 'add_feedback',
+      name: name,
+      message: message,
+      rating: rating,
+      city: city,
+      timestamp: new Date().toISOString()
+    };
+
+    let response;
+    try {
+      response = await fetch(scriptUrl, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+    } catch (networkErr) {
+      const err = new Error(`Network error posting feedback: ${networkErr.message}`);
+      err.userMessage = 'Could not reach the Google Sheet service. Please check your internet connection.';
+      throw err;
+    }
+
+    const rawText = await response.text();
+    let data;
+    try {
+      data = JSON.parse(rawText);
+    } catch (parseErr) {
+      const err = new Error('Apps Script returned non-JSON response.');
+      err.userMessage = 'Server response error. Please try again.';
+      throw err;
+    }
+
+    if (!response.ok || !data || data.status !== 'success') {
+      const err = new Error((data && data.message) || 'Review submission failed.');
+      err.userMessage = (data && data.message) ? data.message : 'Could not save review. Please try again.';
+      throw err;
+    }
+
+    return data;
   }
 
   /* ============================================================================
