@@ -263,8 +263,55 @@ window.MMR = window.MMR || {};
   };
 
   /* ============================================================================
-   * 3. APPLICATION STATE
+   * 3. APPLICATION STATE & CART STORAGE
    * ============================================================================ */
+  // Persist only explicit user cart selections in localStorage under STORAGE_KEY_CART.
+  // Assumption: a visitor with no prior stored cart starts with an empty cart ({}, count 0);
+  // returning visitors with stored positive quantities keep their existing cart items.
+  const STORAGE_KEY_CART = 'mmr_cart';
+
+  function sanitizeCartMap(rawCart) {
+    const clean = {};
+    if (!rawCart || typeof rawCart !== 'object' || Array.isArray(rawCart)) {
+      return clean;
+    }
+    Object.keys(rawCart).forEach((id) => {
+      const parsed = parseInt(rawCart[id], 10);
+      if (Number.isFinite(parsed) && parsed > 0) {
+        clean[id] = parsed;
+      }
+    });
+    return clean;
+  }
+
+  function loadCartFromStorage() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_CART);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      const clean = sanitizeCartMap(parsed);
+      // Persist cleaned cart back if invalid/negative entries were stripped
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
+          Object.keys(clean).length !== Object.keys(parsed).length ||
+          Object.keys(clean).some((k) => clean[k] !== parsed[k])) {
+        localStorage.setItem(STORAGE_KEY_CART, JSON.stringify(clean));
+      }
+      return clean;
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveCartToStorage() {
+    try {
+      const clean = sanitizeCartMap(state.cart);
+      state.cart = clean;
+      localStorage.setItem(STORAGE_KEY_CART, JSON.stringify(clean));
+    } catch (e) {
+      console.warn('Could not persist cart to localStorage:', e);
+    }
+  }
+
   const state = {
     menuItems: [],
     activeCategory: 'All',
@@ -276,8 +323,8 @@ window.MMR = window.MMR || {};
     /* CHANGE 2: Location-aware state */
     customerLocation: 'Whitefield',
     isLocationDetected: false,
-    /* CHANGE 3: Cart quantities state map (itemId -> integer quantity) */
-    cart: {},
+    /* CHANGE 3: Cart quantities state map (itemId -> positive integer quantity; empty {} on first visit) */
+    cart: loadCartFromStorage(),
     /* CHANGE 4: Reviews and feedback list */
     feedbacks: []
   };
@@ -296,6 +343,7 @@ window.MMR = window.MMR || {};
     initCustomerLocation();
     /* CHANGE 3: Cart bar and modal initialization */
     initStickyCartBar();
+    updateCartUI();
     /* CHANGE 4: Add Review popup modal initialization */
     initAddReviewModal();
     checkCustomerGate();
@@ -1224,16 +1272,26 @@ window.MMR = window.MMR || {};
 
     state.menuItems = menuItems;
 
-    // Minimum quantity of 1 for all available items: initialize in cart state
+    // Preserve returning visitor cart items; only drop items that no longer exist or are unavailable
+    const itemById = {};
     state.menuItems.forEach((it) => {
-      if (it.isAvailable) {
-        if (typeof state.cart[it.id] === 'undefined' || state.cart[it.id] < 1) {
-          state.cart[it.id] = 1;
-        }
-      } else {
-        delete state.cart[it.id];
+      itemById[it.id] = it;
+    });
+    let cartPruned = false;
+    Object.keys(state.cart).forEach((id) => {
+      const target = itemById[id];
+      const qty = parseInt(state.cart[id], 10);
+      if (!target || !target.isAvailable || !Number.isFinite(qty) || qty <= 0) {
+        delete state.cart[id];
+        cartPruned = true;
+      } else if (typeof target.stock === 'number' && target.stock > 0 && qty > target.stock) {
+        state.cart[id] = target.stock;
+        cartPruned = true;
       }
     });
+    if (cartPruned) {
+      saveCartToStorage();
+    }
 
     updateCategoryCounts(menuItems);
     renderMenuGrid(state.activeCategory);
@@ -1300,14 +1358,14 @@ window.MMR = window.MMR || {};
 
     const imgUrl = item.image || 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&auto=format&fit=crop&q=80';
     const cleanPrice = item.numPrice || 0;
-    // Every available item has a minimum quantity of 1
-    const currentQty = Math.max(1, state.cart[item.id] || 1);
+    // Every available item starts at 0 on first visit unless already in saved cart
+    const currentQty = Math.max(0, parseInt(state.cart[item.id], 10) || 0);
     const lineTotal = cleanPrice * currentQty;
 
     // Stock logic: if stock is tracked, max limit is item.stock; otherwise no upper limit
     const hasStock = (typeof item.stock === 'number' && item.stock > 0);
     const maxStock = hasStock ? item.stock : Infinity;
-    const isMinusDisabled = currentQty <= 1;
+    const isZeroQty = currentQty <= 0;
     const isPlusDisabled = hasStock && (currentQty >= maxStock);
 
     card.innerHTML = `
@@ -1333,7 +1391,7 @@ window.MMR = window.MMR || {};
           <div class="menu-price-wrap">
             <span class="price-currency">Price</span>
             <span class="menu-price">${cleanPrice > 0 ? '₹' + cleanPrice : '₹0'}</span>
-            ${isAvail ? `<span class="line-total-pill" id="line-total-${item.id}">Line Total: ₹${lineTotal}</span>` : ''}
+            ${isAvail ? `<span class="line-total-pill" id="line-total-${item.id}" style="display: ${currentQty > 0 ? 'inline-block' : 'none'};">Line Total: ₹${lineTotal}</span>` : ''}
           </div>
 
           ${!isAvail ? `
@@ -1344,13 +1402,12 @@ window.MMR = window.MMR || {};
               </button>
             </div>
           ` : `
-            <!-- Tactile - and + controls around quantity display (min 1, stock limit if tracked) -->
+            <!-- Tactile - and + controls around quantity display (min 0, stock limit if tracked) -->
             <div class="qty-control-wrapper">
               <div class="qty-control" role="group" aria-label="Quantity for ${escapeHTML(item.name)}">
                 <button type="button" 
-                  class="qty-btn qty-minus" 
+                  class="qty-btn qty-minus ${isZeroQty ? 'qty-btn-zero' : ''}" 
                   id="qty-minus-${item.id}"
-                  ${isMinusDisabled ? 'disabled aria-disabled="true"' : ''}
                   onclick="window.MMR.changeItemQty('${item.id}', -1)" 
                   aria-label="Decrease quantity for ${escapeHTML(item.name)}">−</button>
                 <span class="qty-value" id="qty-val-${item.id}" aria-live="polite">${currentQty}</span>
@@ -1443,21 +1500,26 @@ window.MMR = window.MMR || {};
     const item = state.menuItems.find((m) => m.id === itemId);
     if (!item || !item.isAvailable) return;
 
-    const currentQty = Math.max(1, state.cart[itemId] || 1);
+    const currentQty = Math.max(0, parseInt(state.cart[itemId], 10) || 0);
     const hasStock = (typeof item.stock === 'number' && item.stock > 0);
     const maxStock = hasStock ? item.stock : Infinity;
 
-    // Minimum is 1, and no upper limit beyond stock logic if stock is tracked
+    // Floor at 0; clicking - at 0 leaves quantity at 0 without negative state
     let nextQty = currentQty + delta;
-    if (nextQty < 1) {
-      nextQty = 1; // Minimum of 1
+    if (nextQty < 0) {
+      nextQty = 0;
     }
     if (hasStock && nextQty > maxStock) {
       nextQty = maxStock;
       showToast(`Maximum stock limit of ${maxStock} reached for ${item.name}.`);
     }
 
-    state.cart[itemId] = nextQty;
+    if (nextQty === 0) {
+      delete state.cart[itemId];
+    } else {
+      state.cart[itemId] = nextQty;
+    }
+    saveCartToStorage();
 
     // Update quantity display on menu card
     const qtyValEl = document.getElementById(`qty-val-${itemId}`);
@@ -1468,19 +1530,13 @@ window.MMR = window.MMR || {};
     const lineTotalEl = document.getElementById(`line-total-${itemId}`);
     if (lineTotalEl) {
       lineTotalEl.textContent = `Line Total: ₹${lineTotal}`;
-      lineTotalEl.style.display = 'inline-block';
+      lineTotalEl.style.display = nextQty > 0 ? 'inline-block' : 'none';
     }
 
-    // Update minus button disabled state on card (min 1)
+    // Update minus button visual state on card (remains clickable at 0, floored at 0)
     const minusBtn = document.getElementById(`qty-minus-${itemId}`);
     if (minusBtn) {
-      if (nextQty <= 1) {
-        minusBtn.disabled = true;
-        minusBtn.setAttribute('aria-disabled', 'true');
-      } else {
-        minusBtn.disabled = false;
-        minusBtn.removeAttribute('aria-disabled');
-      }
+      minusBtn.classList.toggle('qty-btn-zero', nextQty <= 0);
     }
 
     // Update plus button disabled state on card (stock limit if tracked)
@@ -1501,58 +1557,73 @@ window.MMR = window.MMR || {};
 
   window.MMR.removeItemFromCart = function (itemId) {
     delete state.cart[itemId];
-    
+    saveCartToStorage();
+
     // Update card UI if visible
     const qtyValEl = document.getElementById(`qty-val-${itemId}`);
-    if (qtyValEl) qtyValEl.textContent = 1;
+    if (qtyValEl) qtyValEl.textContent = 0;
     const item = state.menuItems.find((m) => m.id === itemId);
     if (item) {
       const lineTotalEl = document.getElementById(`line-total-${itemId}`);
       if (lineTotalEl) {
-        lineTotalEl.textContent = `Line Total: ₹${item.numPrice}`;
+        lineTotalEl.textContent = 'Line Total: ₹0';
+        lineTotalEl.style.display = 'none';
       }
       const minusBtn = document.getElementById(`qty-minus-${itemId}`);
       if (minusBtn) {
-        minusBtn.disabled = true;
-        minusBtn.setAttribute('aria-disabled', 'true');
+        minusBtn.classList.add('qty-btn-zero');
       }
       const plusBtn = document.getElementById(`qty-plus-${itemId}`);
       if (plusBtn) {
-        const hasStock = (typeof item.stock === 'number' && item.stock > 0);
-        plusBtn.disabled = hasStock && (1 >= item.stock);
+        plusBtn.disabled = false;
+        plusBtn.removeAttribute('aria-disabled');
       }
     }
     updateCartUI();
   };
 
   /**
-   * Recalculates cart totals and updates Sticky Cart Bar, Cart Drawer, and WhatsApp link
+   * Recalculates cart totals and updates Header Badge, Sticky Cart Bar, Cart Drawer, and WhatsApp link
    */
   function updateCartUI() {
     let totalItems = 0;
     let grandTotal = 0;
     const activeItems = [];
 
-    Object.keys(state.cart).forEach((id) => {
-      const q = state.cart[id];
-      const item = state.menuItems.find((m) => m.id === id);
-      if (item && q > 0 && item.isAvailable) {
-        totalItems += q;
-        const lineTotal = item.numPrice * q;
-        grandTotal += lineTotal;
-        activeItems.push({
-          ...item,
-          quantity: q,
-          lineTotal: lineTotal
-        });
-      }
-    });
+    if (state.menuItems.length > 0) {
+      Object.keys(state.cart).forEach((id) => {
+        const q = parseInt(state.cart[id], 10);
+        const item = state.menuItems.find((m) => m.id === id);
+        if (item && Number.isFinite(q) && q > 0 && item.isAvailable) {
+          totalItems += q;
+          const lineTotal = item.numPrice * q;
+          grandTotal += lineTotal;
+          activeItems.push({
+            ...item,
+            quantity: q,
+            lineTotal: lineTotal
+          });
+        }
+      });
+    } else {
+      // Before menu finishes loading, compute count directly from stored cart (0 on first visit)
+      Object.keys(state.cart).forEach((id) => {
+        const q = parseInt(state.cart[id], 10);
+        if (Number.isFinite(q) && q > 0) {
+          totalItems += q;
+        }
+      });
+    }
 
     const locationName = (state.customerLocation || 'Whitefield').trim() || 'Whitefield';
     const orderMsg = buildWhatsAppOrderMessage();
     const waUrl = orderMsg
       ? `https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(orderMsg)}`
       : `https://wa.me/${CONFIG.WHATSAPP_NUMBER}`;
+
+    // Header Cart Icon Badge (always visible, consistent across every visit)
+    const headerCartCount = document.getElementById('header-cart-count');
+    if (headerCartCount) headerCartCount.textContent = totalItems;
 
     // Sticky Bottom Cart Bar
     const stickyBar = document.getElementById('sticky-cart-bar');
@@ -1561,16 +1632,13 @@ window.MMR = window.MMR || {};
     const cartLocText = document.getElementById('cart-location-text');
     const cartWhatsAppBtn = document.getElementById('cart-whatsapp-checkout-btn');
 
+    if (cartCountBadge) cartCountBadge.textContent = totalItems;
+    if (cartTotalAmount) cartTotalAmount.textContent = `₹${grandTotal.toLocaleString('en-IN')}`;
+    if (cartLocText) cartLocText.textContent = locationName;
+    if (cartWhatsAppBtn) cartWhatsAppBtn.href = waUrl;
+
     if (stickyBar) {
-      if (totalItems > 0) {
-        stickyBar.style.display = 'block';
-        if (cartCountBadge) cartCountBadge.textContent = totalItems;
-        if (cartTotalAmount) cartTotalAmount.textContent = `₹${grandTotal.toLocaleString('en-IN')}`;
-        if (cartLocText) cartLocText.textContent = locationName;
-        if (cartWhatsAppBtn) cartWhatsAppBtn.href = waUrl;
-      } else {
-        stickyBar.style.display = 'none';
-      }
+      stickyBar.style.display = totalItems > 0 ? 'block' : 'none';
     }
 
     // Cart Modal / Drawer
@@ -1597,7 +1665,6 @@ window.MMR = window.MMR || {};
       } else {
         cartItemsList.innerHTML = activeItems.map((it) => {
           const hasStock = (typeof it.stock === 'number' && it.stock > 0);
-          const isMinusDis = it.quantity <= 1;
           const isPlusDis = hasStock && (it.quantity >= it.stock);
 
           return `
@@ -1610,7 +1677,6 @@ window.MMR = window.MMR || {};
                 <div class="qty-control cart-qty-control" role="group" aria-label="Quantity for ${escapeHTML(it.name)}">
                   <button type="button" 
                     class="qty-btn" 
-                    ${isMinusDis ? 'disabled aria-disabled="true"' : ''} 
                     onclick="window.MMR.changeItemQty('${it.id}', -1)" 
                     aria-label="Decrease quantity">−</button>
                   <span class="qty-value">${it.quantity}</span>
@@ -1817,6 +1883,7 @@ window.MMR = window.MMR || {};
    * ============================================================================ */
   function initStickyCartBar() {
     const viewCartBtn = document.getElementById('btn-view-cart-modal');
+    const headerCartBtn = document.getElementById('header-cart-btn');
     const modal = document.getElementById('cart-drawer-modal');
     const backdrop = document.getElementById('cart-drawer-backdrop');
     const closeBtn = document.getElementById('close-cart-modal-btn');
@@ -1841,6 +1908,7 @@ window.MMR = window.MMR || {};
     }
 
     if (viewCartBtn) viewCartBtn.addEventListener('click', openModal);
+    if (headerCartBtn) headerCartBtn.addEventListener('click', openModal);
     if (closeBtn) closeBtn.addEventListener('click', closeModal);
     if (actionCloseBtn) actionCloseBtn.addEventListener('click', closeModal);
     if (backdrop) backdrop.addEventListener('click', closeModal);
